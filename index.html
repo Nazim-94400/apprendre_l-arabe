@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arabe">
+<meta name="theme-color" content="#1a2e1a">
+<title>🕌 Apprendre l'Arabe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a2e1a;
+  --card: #243524;
+  --border: #3a5a3a;
+  --text: #ffffff;
+  --dim: #b0c4b0;
+  --green: #5a9a5a;
+  --red: #c0392b;
+  --orange: #7ab648;
+  --cyan: #88c488;
+  --btn: #3d7a3d;
+  --btn-h: #4a8f4a;
+  --blue: #4a8c4a;
+  --purple: #6a9a6a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Tajawal', sans-serif;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Texture subtile */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 40px,
+    rgba(255,255,255,0.01) 40px,
+    rgba(255,255,255,0.01) 41px
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app { position: relative; z-index: 1; }
+
+/* ══ HEADER ══ */
+.header {
+  background: linear-gradient(135deg, #1a2e1a 0%, #2a4a2a 100%);
+  padding: 20px 16px 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(10px);
+}
+.header h1 { font-family: 'Amiri', serif; font-size: 1.6rem; letter-spacing: 1px; }
+.header .sub { color: var(--dim); font-size: 0.8rem; margin-top: 2px; }
+
+/* ══ SCORE BAR ══ */
+.score-bar {
+  display: flex; justify-content: center; gap: 20px;
+  padding: 8px 16px;
+  background: rgba(0,0,0,0.2);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.score-item { display: flex; align-items: center; gap: 5px; }
+.score-val { font-weight: 700; color: var(--cyan); }
+
+/* ══ PAGE ══ */
+.page { display: none; padding: 16px; max-width: 600px; margin: 0 auto; animation: fadeIn 0.25s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+/* ══ MENU ══ */
+.menu-section { margin-bottom: 20px; }
+.section-title {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--cyan); margin-bottom: 10px; padding-left: 4px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.menu-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 10px;
+  color: var(--text);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+  line-height: 1.4;
+}
+.menu-btn:active { transform: scale(0.96); opacity: 0.85; }
+.menu-btn.accent { border-color: var(--green); background: linear-gradient(135deg, var(--card), #2d4a2d); }
+.menu-btn span { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+
+/* ══ DIFF BADGE ══ */
+.diff-badge {
+  background: var(--card);
+  border: 1px solid var(--orange);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.diff-badge .label { color: var(--orange); font-size: 0.8rem; font-weight: 700; }
+.diff-badge .val { color: var(--text); font-size: 0.9rem; }
+.diff-badge button {
+  background: var(--btn); border: none; color: white; border-radius: 6px;
+  padding: 4px 10px; font-size: 0.75rem; cursor: pointer; font-family: 'Tajawal', sans-serif;
+}
+
+/* ══ CARD ══ */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+
+/* ══ ARABIC BIG ══ */
+.arabic-big {
+  font-family: 'Amiri', serif;
+  font-size: clamp(3rem, 15vw, 6rem);
+  text-align: center;
+  direction: rtl;
+  line-height: 1.3;
+  padding: 10px 0;
+  color: var(--text);
+}
+.arabic-med {
+  font-family: 'Amiri', serif;
+  font-size: clamp(1.8rem, 8vw, 3rem);
+  direction: rtl;
+  text-align: center;
+  line-height: 1.4;
+}
+.arabic-sm {
+  font-family: 'Amiri', serif;
+  font-size: clamp(1.2rem, 5vw, 1.8rem);
+  direction: rtl;
+}
+
+/* ══ PHONETIC ══ */
+.phon { color: var(--cyan); font-size: 0.9rem; text-align: center; margin-top: 4px; }
+.translation { color: var(--dim); font-size: 0.85rem; text-align: center; margin-top: 3px; }
+
+/* ══ QUIZ BUTTONS ══ */
+.quiz-choices { display: grid; gap: 10px; margin: 16px 0; }
+.quiz-choices.cols2 { grid-template-columns: 1fr 1fr; }
+.choice-btn {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px;
+  color: var(--text);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+  line-height: 1.3;
+}
+.choice-btn.arabic-choice { font-family: 'Amiri', serif; font-size: 1.8rem; direction: rtl; }
+.choice-btn:active:not(:disabled) { transform: scale(0.97); }
+.choice-btn.correct { background: #2d5a2d; border-color: var(--green); color: var(--green); }
+.choice-btn.wrong { background: #4a1a1a; border-color: var(--red); color: var(--red); }
+.choice-btn:disabled { cursor: default; opacity: 0.8; }
+
+/* ══ FEEDBACK ══ */
+.feedback {
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 10px 0;
+  animation: pop 0.2s ease;
+}
+@keyframes pop { from { transform:scale(0.9); } to { transform:scale(1); } }
+.feedback.ok { background: #2d5a2d; border: 1px solid var(--green); color: var(--green); }
+.feedback.ko { background: #4a1a1a; border: 1px solid var(--red); color: var(--red); }
+
+/* ══ TIMER ══ */
+.timer-bar-wrap { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; margin: 10px 0; }
+.timer-bar { height: 100%; background: var(--orange); transition: width 1s linear; border-radius: 4px; }
+.timer-text { text-align: center; color: var(--orange); font-size: 0.85rem; margin-bottom: 4px; }
+
+/* ══ NAV BUTTONS ══ */
+.nav-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.btn {
+  flex: 1; min-width: 120px;
+  padding: 12px 16px;
+  border: none; border-radius: 10px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.9rem; font-weight: 700;
+  cursor: pointer; color: white;
+  transition: all 0.15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn-green { background: var(--green); }
+.btn-dim { background: #4a5e4a; }
+.btn-blue { background: var(--blue); }
+.btn-orange { background: #5a7a30; }
+.btn-red { background: var(--red); }
+
+/* ══ TABLEAU ══ */
+.table-wrap { overflow-x: auto; border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 400px; }
+th { background: var(--btn); padding: 8px 10px; text-align: center; font-weight: 700; }
+td { background: var(--card); padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--border); }
+tr:nth-child(even) td { background: var(--bg); }
+.td-ar { font-family: 'Amiri', serif; font-size: 1.4rem; direction: rtl; }
+
+/* ══ LESSON CARDS ══ */
+.lesson-item {
+  display: flex; gap: 14px; align-items: flex-start;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px; margin-bottom: 12px;
+}
+.lesson-arabic { font-family:'Amiri',serif; font-size:2.5rem; direction:rtl; min-width:60px; text-align:center; }
+.lesson-info { flex:1; }
+.lesson-name { font-weight:700; color:var(--green); margin-bottom:3px; }
+.lesson-son { color:var(--cyan); font-size:0.85rem; margin-bottom:3px; }
+.lesson-desc { color:var(--dim); font-size:0.82rem; margin-bottom:3px; }
+.lesson-ex { font-size:0.85rem; font-weight:600; }
+
+/* ══ VOCAB ══ */
+.vocab-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 10px; margin-bottom: 6px;
+}
+.vocab-row:nth-child(odd) { background: var(--card); }
+.vocab-row:nth-child(even) { background: rgba(255,255,255,0.03); }
+.vocab-ar { font-family:'Amiri',serif; font-size:1.6rem; direction:rtl; min-width:70px; text-align:right; }
+.vocab-phon { color:var(--cyan); font-size:0.85rem; flex:1; }
+.vocab-fr { color:var(--dim); font-size:0.82rem; min-width:80px; text-align:right; }
+
+/* ══ PROGRESS ══ */
+.prog-bar-wrap { background:var(--border); border-radius:8px; height:18px; overflow:hidden; margin:8px 0; }
+.prog-bar { height:100%; background:linear-gradient(90deg,var(--green),var(--cyan)); border-radius:8px; transition:width 0.6s ease; display:flex;align-items:center;justify-content:flex-end;padding-right:6px; }
+.prog-bar span { font-size:0.7rem; font-weight:700; color:white; }
+.stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+.stat-val { font-size:1.6rem; font-weight:700; color:var(--cyan); }
+.stat-label { font-size:0.75rem; color:var(--dim); margin-top:2px; }
+
+/* ══ PHRASE ══ */
+.phrase-arabic {
+  font-family:'Amiri',serif; font-size:clamp(1.4rem,6vw,2.2rem);
+  direction:rtl; text-align:center; line-height:1.8;
+  background:var(--card); border:1px solid var(--border);
+  border-radius:14px; padding:20px; margin-bottom:14px;
+}
+.mot-row {
+  display:grid; grid-template-columns:auto 1fr auto;
+  gap:10px; align-items:center;
+  padding:8px 14px; border-radius:10px; margin-bottom:5px;
+}
+.mot-row:nth-child(odd) { background:var(--card); }
+.mot-row .mot-ar { font-family:'Amiri',serif; font-size:1.3rem; direction:rtl; text-align:right; }
+.mot-row .mot-phon { color:var(--cyan); font-size:0.82rem; }
+.mot-row .mot-fr { color:var(--dim); font-size:0.8rem; text-align:right; }
+
+/* ══ PARAMS ══ */
+.diff-option {
+  background:var(--card); border:2px solid var(--border);
+  border-radius:14px; padding:14px 16px; margin-bottom:10px;
+  cursor:pointer; transition:all 0.15s;
+}
+.diff-option.selected { border-color:var(--green); background:#2d4a2d; }
+.diff-option h3 { font-size:1rem; margin-bottom:3px; }
+.diff-option p { color:var(--dim); font-size:0.8rem; }
+
+/* ══ INPUT ══ */
+.text-input {
+  width:100%; background:var(--card); border:2px solid var(--border);
+  border-radius:10px; padding:14px; color:var(--text);
+  font-family:'Tajawal',sans-serif; font-size:1.1rem;
+  text-align:center; outline:none; transition:border-color 0.2s;
+}
+.text-input:focus { border-color:var(--cyan); }
+
+/* ══ NUMBERS ══ */
+.number-display { text-align:center; padding:20px 0; }
+.num-arabic { font-family:'Amiri',serif; font-size:5rem; }
+.num-mot { font-family:'Amiri',serif; font-size:2rem; direction:rtl; color:var(--cyan); }
+.num-phon { color:var(--dim); margin-top:5px; }
+
+/* ══ SEPARATOR ══ */
+.sep { height:1px; background:var(--border); margin:16px 0; }
+
+/* ══ PAGE TITLE ══ */
+.page-title { font-family:'Amiri',serif; font-size:1.6rem; text-align:center; margin-bottom:4px; }
+.page-sub { color:var(--dim); font-size:0.82rem; text-align:center; margin-bottom:16px; }
+
+/* ══ SCROLL ══ */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* ══ STREAK POPUP ══ */
+.streak-popup {
+  position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-20px);
+  background:linear-gradient(135deg,#3d7a3d,#5a9a5a);
+  color:white; padding:10px 24px; border-radius:30px;
+  font-weight:700; font-size:1rem; z-index:999;
+  animation:streakAnim 2s forwards;
+  white-space:nowrap;
+}
+@keyframes streakAnim {
+  0% { opacity:0; transform:translateX(-50%) translateY(-20px); }
+  15% { opacity:1; transform:translateX(-50%) translateY(0); }
+  70% { opacity:1; }
+  100% { opacity:0; transform:translateX(-50%) translateY(-15px); }
+}
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 380px) {
+  .menu-grid { grid-template-columns: 1fr 1fr; }
+  .arabic-big { font-size: 3.5rem; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <h1>🕌 Apprendre l'Arabe</h1>
+    <div class="sub">Arabic Learner Pro</div>
+  </div>
+  <div class="score-bar" id="scoreBar">
+    <div class="score-item">📊 <span class="score-val" id="scoreDisp">0/0</span></div>
+    <div class="score-item">🔥 <span class="score-val" id="streakDisp">0</span></div>
+    <div class="score-item">⭐ <span class="score-val" id="bestDisp">0</span></div>
+  </div>
+  <div id="pages"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DONNÉES
+// ══════════════════════════════════════════
+const LETTRES = {
+  "Alif":["ا","ا","ـا","ـا"],"Ba":["ب","بـ","ـبـ","ـب"],"Ta":["ت","تـ","ـتـ","ـت"],
+  "Tha":["ث","ثـ","ـثـ","ـث"],"Jim":["ج","جـ","ـجـ","ـج"],"Ha":["ح","حـ","ـحـ","ـح"],
+  "Kha":["خ","خـ","ـخـ","ـخ"],"Dal":["د","د","ـد","ـد"],"Dhal":["ذ","ذ","ـذ","ـذ"],
+  "Ra":["ر","ر","ـر","ـر"],"Zay":["ز","ز","ـز","ـز"],"Sin":["س","سـ","ـسـ","ـس"],
+  "Shin":["ش","شـ","ـشـ","ـش"],"Sad":["ص","صـ","ـصـ","ـص"],"Dad":["ض","ضـ","ـضـ","ـض"],
+  "Taa":["ط","طـ","ـطـ","ـط"],"Dhaa":["ظ","ظـ","ـظـ","ـظ"],"Ayn":["ع","عـ","ـعـ","ـع"],
+  "Ghayn":["غ","غـ","ـغـ","ـغ"],"Fa":["ف","فـ","ـفـ","ـف"],"Qaf":["ق","قـ","ـقـ","ـق"],
+  "Kaf":["ك","كـ","ـكـ","ـك"],"Lam":["ل","لـ","ـلـ","ـل"],"Mim":["م","مـ","ـمـ","ـم"],
+  "Noun":["ن","نـ","ـنـ","ـن"],"Ha2":["ه","هـ","ـهـ","ـه"],"Waw":["و","و","ـو","ـو"],
+  "Ya":["ي","يـ","ـيـ","ـي"]
+};
+const PHON = {
+  "Alif":"a / â","Ba":"b","Ta":"t","Tha":"th (θ)","Jim":"j / dj","Ha":"ḥ (gorge)",
+  "Kha":"kh","Dal":"d","Dhal":"dh (ð)","Ra":"r (roulé)","Zay":"z","Sin":"s",
+  "Shin":"sh (ch)","Sad":"ṣ","Dad":"ḍ","Taa":"ṭ","Dhaa":"ẓ","Ayn":"ʿ",
+  "Ghayn":"gh","Fa":"f","Qaf":"q","Kaf":"k","Lam":"l","Mim":"m",
+  "Noun":"n","Ha2":"h","Waw":"w / û","Ya":"y / î"
+};
+const MOTS = {
+  "Alif":["أسد","Asad","Lion"],"Ba":["بيت","Bayt","Maison"],"Ta":["تفاح","Tuffâḥ","Pomme"],
+  "Tha":["ثعلب","Tha'lab","Renard"],"Jim":["جمل","Jamal","Chameau"],"Ha":["حصان","Ḥiṣân","Cheval"],
+  "Kha":["خبز","Khubz","Pain"],"Dal":["دجاجة","Dajâja","Poule"],"Dhal":["ذهب","Dhahab","Or"],
+  "Ra":["رمان","Rummân","Grenade"],"Zay":["زهرة","Zahra","Fleur"],"Sin":["سمك","Samak","Poisson"],
+  "Shin":["شمس","Shams","Soleil"],"Sad":["صقر","Ṣaqr","Faucon"],"Dad":["ضفدع","Ḍifda","Grenouille"],
+  "Taa":["طائر","Ṭâir","Oiseau"],"Dhaa":["ظرف","Ẓarf","Enveloppe"],"Ayn":["عين","ʿAyn","Œil"],
+  "Ghayn":["غزال","Ghazâl","Gazelle"],"Fa":["فيل","Fîl","Éléphant"],"Qaf":["قمر","Qamar","Lune"],
+  "Kaf":["كتاب","Kitâb","Livre"],"Lam":["ليمون","Laymûn","Citron"],"Mim":["ماء","Mâ","Eau"],
+  "Noun":["نجم","Najm","Étoile"],"Ha2":["هرم","Haram","Pyramide"],"Waw":["وردة","Warda","Rose"],
+  "Ya":["يد","Yad","Main"]
+};
+const SIMILAIRES = [
+  ["Ba","Ta","Tha","Noun","Ya"],["Jim","Ha","Kha"],["Dal","Dhal"],
+  ["Ra","Zay"],["Sin","Shin"],["Sad","Dad"],["Taa","Dhaa"],["Ayn","Ghayn"]
+];
+const TASHKIL = {
+  "Fatha":{signe:"َ",sur:"بَ",son:"a",desc:"Trait oblique au-dessus → son 'a'",ex:"بَ = ba"},
+  "Damma":{signe:"ُ",sur:"بُ",son:"u",desc:"Petit waw au-dessus → son 'ou'",ex:"بُ = bu"},
+  "Kasra":{signe:"ِ",sur:"بِ",son:"i",desc:"Trait oblique en-dessous → son 'i'",ex:"بِ = bi"},
+  "Sukun":{signe:"ْ",sur:"بْ",son:"∅",desc:"Petit cercle → pas de voyelle",ex:"بْ = b"},
+  "Shadda":{signe:"ّ",sur:"بّ",son:"xx",desc:"Petit w → lettre doublée",ex:"بّ = bb"},
+  "Tanwin Fatha":{signe:"ً",sur:"بًا",son:"an",desc:"Double fatha → son 'an'",ex:"كِتَابًا"},
+  "Tanwin Damma":{signe:"ٌ",sur:"بٌ",son:"un",desc:"Double damma → son 'oun'",ex:"كِتَابٌ"},
+  "Tanwin Kasra":{signe:"ٍ",sur:"بٍ",son:"in",desc:"Double kasra → son 'in'",ex:"كِتَابٍ"}
+};
+const VOYELLES_LONGUES = {
+  "Alif (â)":{arabe:"ا",son:"â",ex:"بَاب = Bâb (porte)",desc:"Alif après fatha → 'a' long"},
+  "Waw (û)":{arabe:"و",son:"û",ex:"نُور = Nûr (lumière)",desc:"Waw après damma → 'ou' long"},
+  "Ya (î)":{arabe:"ي",son:"î",ex:"كَبِير = Kabîr (grand)",desc:"Ya après kasra → 'i' long"}
+};
+const SYLLABES = [
+  ["بَ","ba"],["بُ","bu"],["بِ","bi"],["تَ","ta"],["تُ","tu"],["تِ","ti"],
+  ["سَ","sa"],["سُ","su"],["سِ","si"],["مَ","ma"],["مُ","mu"],["مِ","mi"],
+  ["نَ","na"],["نُ","nu"],["نِ","ni"],["كَ","ka"],["كُ","ku"],["كِ","ki"],
+  ["فَ","fa"],["فُ","fu"],["فِ","fi"],["لَ","la"],["لُ","lu"],["لِ","li"],
+  ["دَ","da"],["دُ","du"],["دِ","di"],["رَ","ra"],["رُ","ru"],["رِ","ri"],
+  ["جَ","ja"],["جُ","ju"],["جِ","ji"],["حَ","ḥa"],["حُ","ḥu"],["حِ","ḥi"],
+  ["بَا","bâ"],["بُو","bû"],["بِي","bî"],["مَا","mâ"],["مُو","mû"],["مِي","mî"],
+  ["نَا","nâ"],["نُو","nû"],["نِي","nî"],["كَا","kâ"],["كُو","kû"],["كِي","kî"]
+];
+const MOTS_VOCALISES = [
+  ["كِتَاب","Kitâb","Livre"],["مَدْرَسَة","Madrasa","École"],["قَلَم","Qalam","Stylo"],
+  ["بَيْت","Bayt","Maison"],["شَمْس","Shams","Soleil"],["قَمَر","Qamar","Lune"],
+  ["وَلَد","Walad","Garçon"],["بِنْت","Bint","Fille"],["مَاء","Mâ","Eau"],
+  ["سَمَاء","Samâ","Ciel"],["أَرْض","Arḍ","Terre"],["نَار","Nâr","Feu"],
+  ["بَاب","Bâb","Porte"],["كَلْب","Kalb","Chien"],["قِطّ","Qiṭṭ","Chat"],
+  ["زَهْرَة","Zahra","Fleur"],["شَجَرَة","Shajara","Arbre"],["سَمَك","Samak","Poisson"],
+  ["خُبْز","Khubz","Pain"],["حَلِيب","Ḥalîb","Lait"],["عَسَل","Asal","Miel"],
+  ["كَبِير","Kabîr","Grand"],["صَغِير","Ṣaghîr","Petit"],["جَمِيل","Jamîl","Beau"],
+  ["رَجُل","Rajul","Homme"],["اِمْرَأَة","Imraa","Femme"],["طِفْل","Ṭifl","Enfant"],
+  ["صَدِيق","Ṣadîq","Ami"],["طَبِيب","Ṭabîb","Médecin"],["سَيَّارَة","Sayyâra","Voiture"],
+  ["مَدِينَة","Madîna","Ville"],["جَبَل","Jabal","Montagne"],["بَحْر","Baḥr","Mer"],
+  ["يَوْم","Yawm","Jour"],["لَيْل","Layl","Nuit"],["صَبَاح","Ṣabâḥ","Matin"],
+  ["حُبّ","Ḥubb","Amour"],["سَلَام","Salâm","Paix"],["حَيَاة","Ḥayât","Vie"],
+  ["لَوْن","Lawn","Couleur"],["أَبْيَض","Abyaḍ","Blanc"],["أَسْوَد","Aswad","Noir"]
+];
+const PHRASES = [
+  {arabe:"بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ",phon:"Bismi-llâhi r-raḥmâni r-raḥîm",fr:"Au nom de Dieu, le Tout Miséricordieux",
+   mots:[["بِسْمِ","Bismi","Au nom de"],["اللَّهِ","Allâhi","Dieu"],["الرَّحْمَنِ","Ar-Raḥmâni","Tout Miséricordieux"],["الرَّحِيمِ","Ar-Raḥîmi","Très Miséricordieux"]],
+   explication:"La Basmala, formule qui ouvre presque toutes les sourates du Coran."},
+  {arabe:"اَلسَّلَامُ عَلَيْكُمْ",phon:"As-salâmu alaykum",fr:"La paix soit sur vous",
+   mots:[["اَلسَّلَامُ","As-salâmu","La paix"],["عَلَيْكُمْ","Alaykum","Sur vous"]],
+   explication:"Salutation islamique universelle."},
+  {arabe:"الحَمْدُ لِلَّهِ رَبِّ العَالَمِينَ",phon:"Al-ḥamdu li-llâhi rabbi l-âlamîn",fr:"Louange à Dieu, Seigneur des mondes",
+   mots:[["الحَمْدُ","Al-ḥamdu","La louange"],["لِلَّهِ","Li-llâhi","À Dieu"],["رَبِّ","Rabbi","Seigneur de"],["العَالَمِينَ","Al-âlamîn","Les mondes"]],
+   explication:"Premier verset de la sourate Al-Fatiha après la Basmala."},
+  {arabe:"لَا إِلَهَ إِلَّا اللَّه",phon:"Lâ ilâha illâ Allâh",fr:"Il n'y a de divinité que Dieu",
+   mots:[["لَا","Lâ","Pas de"],["إِلَهَ","Ilâha","Divinité"],["إِلَّا","Illâ","Sauf"],["اللَّه","Allâh","Dieu"]],
+   explication:"La shahada, pilier fondamental de l'islam."},
+  {arabe:"هَذَا كِتَابٌ جَمِيلٌ",phon:"Hâdhâ kitâbun jamîlun",fr:"Ceci est un beau livre",
+   mots:[["هَذَا","Hâdhâ","Ceci"],["كِتَابٌ","Kitâbun","Un livre"],["جَمِيلٌ","Jamîlun","Beau"]],
+   explication:"Phrase nominale simple. Pas de verbe 'être' en arabe au présent."},
+  {arabe:"أَنَا أُحِبُّ اللُّغَةَ العَرَبِيَّة",phon:"Anâ uḥibbu l-lughata l-arabiyya",fr:"J'aime la langue arabe",
+   mots:[["أَنَا","Anâ","Je"],["أُحِبُّ","Uḥibbu","J'aime"],["اللُّغَةَ","Al-lughata","La langue"],["العَرَبِيَّة","Al-arabiyya","L'arabe"]],
+   explication:"أُحِبُّ est le verbe aimer à la 1ère personne."},
+  {arabe:"مَا شَاءَ اللَّه",phon:"Mâ shâa Allâh",fr:"Ce que Dieu a voulu (émerveillement)",
+   mots:[["مَا","Mâ","Ce que"],["شَاءَ","Shâa","Il a voulu"],["اللَّه","Allâh","Dieu"]],
+   explication:"Expression d'admiration et de protection contre le mauvais œil."},
+  {arabe:"إِنَّ مَعَ العُسْرِ يُسْرًا",phon:"Inna maa l-usri yusran",fr:"Certes, avec la difficulté il y a la facilité",
+   mots:[["إِنَّ","Inna","Certes"],["مَعَ","Maa","Avec"],["العُسْرِ","Al-usri","La difficulté"],["يُسْرًا","Yusran","Une facilité"]],
+   explication:"Verset coranique (Ash-Sharh 94:6). Message d'espoir."}
+];
+const NOMBRES = [
+  [0,"٠","صِفْر","Ṣifr"],[1,"١","وَاحِد","Wâḥid"],[2,"٢","اِثْنَان","Ithnân"],
+  [3,"٣","ثَلَاثَة","Thalâtha"],[4,"٤","أَرْبَعَة","Arba'a"],[5,"٥","خَمْسَة","Khamsa"],
+  [6,"٦","سِتَّة","Sitta"],[7,"٧","سَبْعَة","Sab'a"],[8,"٨","ثَمَانِيَة","Thamâniya"],
+  [9,"٩","تِسْعَة","Tis'a"],[10,"١٠","عَشَرَة","Ashara"]
+];
+const DIFF = {
+  "Débutant":  {choix:3,timer:0,indice:true,desc:"3 choix • indices • pas de timer"},
+  "Intermédiaire":{choix:4,timer:0,indice:false,desc:"4 choix • sans indices"},
+  "Avancé":    {choix:4,timer:15,indice:false,desc:"4 choix • 15s timer"},
+  "Expert":    {choix:6,timer:10,indice:false,desc:"6 choix • 10s timer"}
+};
+
+// ══════════════════════════════════════════
+// ÉTAT
+// ══════════════════════════════════════════
+let state = {
+  score:0, total:0, streak:0, bestStreak:0,
+  diff:"Intermédiaire",
+  progres:{},
+  phraseIdx:0
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem('arabe_progres');
+    if (saved) {
+      const d = JSON.parse(saved);
+      state.progres = d.progres || {};
+      state.diff = d.diff || "Intermédiaire";
+      state.bestStreak = d.bestStreak || 0;
+    }
+  } catch(e) {}
+}
+function saveState() {
+  try {
+    localStorage.setItem('arabe_progres', JSON.stringify({
+      progres: state.progres,
+      diff: state.diff,
+      bestStreak: state.bestStreak
+    }));
+  } catch(e) {}
+}
+loadState();
+
+// ══════════════════════════════════════════
+// UTILITAIRES
+// ══════════════════════════════════════════
+function rand(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-0.5); }
+function getSimilaires(nom) {
+  for (const g of SIMILAIRES) if (g.includes(nom)) return g.filter(n=>n!==nom);
+  return [];
+}
+function updateScoreBar() {
+  document.getElementById('scoreDisp').textContent = `${state.score}/${state.total}`;
+  document.getElementById('streakDisp').textContent = state.streak;
+  document.getElementById('bestDisp').textContent = state.bestStreak;
+}
+function showStreak(n) {
+  const el = document.createElement('div');
+  el.className = 'streak-popup';
+  el.textContent = `🔥 Série de ${n} !`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(), 2200);
+}
+
+// ══════════════════════════════════════════
+// RENDU DE PAGE
+// ══════════════════════════════════════════
+let timerInterval = null;
+function stopTimer() { if(timerInterval){clearInterval(timerInterval);timerInterval=null;} }
+
+function render(html) {
+  stopTimer();
+  const pages = document.getElementById('pages');
+  pages.innerHTML = `<div class="page active">${html}</div>`;
+  pages.scrollTop = 0;
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════════════
+// MENU
+// ══════════════════════════════════════════
+function menu() {
+  const cfg = DIFF[state.diff];
+  render(`
+    <div class="diff-badge">
+      <div><div class="label">⚙ Difficulté</div><div class="val">${state.diff}</div></div>
+      <div class="val" style="color:var(--dim);font-size:0.75rem;flex:1;padding:0 10px">${cfg.desc}</div>
+      <button onclick="pageDiff()">Changer</button>
+    </div>
+
+    <div class="menu-section">
+      <div class="section-title">📝 Alphabet</div>
+      <div class="menu-grid">
+        <button class="menu-btn accent" onclick="tableau()"><span>📋</span>Tableau</button>
+        <button class="menu-btn" onclick="quiz('nom')"><span>🎯</span>Quiz Nom</button>
+        <button class="menu-btn" onclick="quiz('forme')"><span>🔤</span>Quiz Forme</button>
+        <button class="menu-btn" onclick="quiz('pos')"><span>📍</span>Quiz Position</button>
+        <button class="menu-btn" onclick="quiz('mix')"><span>🎲</span>Quiz Mix</button>
+        <button class="menu-btn" onclick="quizEcriture()"><span>✍️</span>Écriture</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="menu-section">
+      <div class="section-title">🔊 Voyelles & Tashkîl</div>
+      <div class="menu-grid">
+        <button class="menu-btn accent" onclick="leconTashkil()"><span>📖</span>Leçon Tashkîl</button>
+        <button class="menu-btn" onclick="quizTashkil()"><span>🎯</span>Quiz Tashkîl</button>
+        <button class="menu-btn" onclick="leconVoyelles()"><span>📖</span>Voyelles longues</button>
+        <button class="menu-btn" onclick="quizVoyellesLongues()"><span>🎯</span>Quiz Voyelles</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="menu-section">
+      <div class="section-title">📗 Lecture</div>
+      <div class="menu-grid">
+        <button class="menu-btn accent" onclick="quizSyllabes()"><span>📗</span>Syllabes</button>
+        <button class="menu-btn" onclick="quizLecture()"><span>📘</span>Mots</button>
+        <button class="menu-btn" onclick="lecturePhrases()"><span>💬</span>Phrases</button>
+        <button class="menu-btn" onclick="quizPhrases()"><span>🎯</span>Quiz Phrases</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="menu-section">
+      <div class="section-title">🌟 Extras</div>
+      <div class="menu-grid">
+        <button class="menu-btn accent" onclick="vocab()"><span>📖</span>Vocabulaire</button>
+        <button class="menu-btn" onclick="quizNombres()"><span>🔢</span>Quiz Nombres</button>
+        <button class="menu-btn" onclick="progression()"><span>📊</span>Progression</button>
+        <button class="menu-btn" onclick="parametres()"><span>⚙️</span>Paramètres</button>
+      </div>
+    </div>
+
+    ${state.total > 0 ? `<div class="sep"></div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:0.8rem;color:var(--dim)">Session</div>
+      <div style="font-size:1.3rem;font-weight:700;color:${state.score*100/state.total>=75?'var(--green)':state.score*100/state.total>=50?'var(--orange)':'var(--red)'}">
+        ${state.score}/${state.total} (${Math.round(state.score*100/state.total)}%)
+      </div>
+    </div>` : ''}
+  `);
+}
+
+// ══════════════════════════════════════════
+// TABLEAU
+// ══════════════════════════════════════════
+function tableau() {
+  const noms = Object.keys(LETTRES);
+  let rows = noms.map((nom,i) => {
+    const f = LETTRES[nom];
+    const mot = MOTS[nom];
+    return `<tr>
+      <td style="font-weight:700">${nom}</td>
+      <td style="color:var(--cyan);font-size:0.75rem">${PHON[nom]||''}</td>
+      <td class="td-ar">${f[0]}</td>
+      <td class="td-ar">${f[1]}</td>
+      <td class="td-ar">${f[2]}</td>
+      <td class="td-ar">${f[3]}</td>
+      <td style="color:var(--dim);font-size:0.75rem">${mot?mot[2]:''}</td>
+    </tr>`;
+  }).join('');
+  render(`
+    <div class="page-title">📋 Alphabet Arabe</div>
+    <div class="page-sub">Les 28 lettres et leurs 4 formes</div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Nom</th><th>Phon.</th><th>Isolée</th><th>Début</th><th>Milieu</th><th>Fin</th><th>Mot</th></tr>
+        ${rows}
+      </table>
+    </div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// QUIZ ALPHABET
+// ══════════════════════════════════════════
+let qState = {};
+
+function quiz(mode) {
+  if(mode==='mix') { quiz(rand(['nom','forme','pos'])); return; }
+  const cfg = DIFF[state.diff];
+  const noms = Object.keys(LETTRES);
+  qState = {mode};
+
+  let question, affiche, reponse, pool, afArabic=false;
+
+  if(mode==='nom') {
+    qState.lettre = rand(noms);
+    affiche = LETTRES[qState.lettre][0];
+    afArabic = true;
+    question = "Comment s'appelle cette lettre ?";
+    reponse = qState.lettre;
+    pool = noms.slice();
+  } else if(mode==='forme') {
+    qState.lettre = rand(noms);
+    qState.pos = Math.floor(Math.random()*4);
+    const pn = ["isolée","début","milieu","fin"];
+    affiche = qState.lettre;
+    question = `Forme «${pn[qState.pos]}» de ${qState.lettre} ?`;
+    reponse = LETTRES[qState.lettre][qState.pos];
+    pool = noms.map(n=>LETTRES[n][qState.pos]);
+  } else {
+    qState.lettre = rand(noms);
+    qState.pos = Math.floor(Math.random()*4);
+    const pn = ["isolée","début","milieu","fin"];
+    affiche = LETTRES[qState.lettre][qState.pos];
+    afArabic = true;
+    question = `Position de cette forme de ${qState.lettre} ?`;
+    reponse = pn[qState.pos];
+    pool = pn.slice();
+  }
+
+  qState.reponse = reponse;
+
+  // Choix
+  const sim = getSimilaires(qState.lettre);
+  let choix = [reponse];
+  let poolF = pool.filter(p=>p!==reponse);
+  if(mode==='nom') { for(const s of sim) { if(poolF.includes(s)&&choix.length<cfg.choix){choix.push(s);poolF=poolF.filter(x=>x!==s);} } }
+  else if(mode==='forme') { for(const s of sim){ const f=LETTRES[s]?.[qState.pos]; if(f&&poolF.includes(f)&&choix.length<cfg.choix){choix.push(f);poolF=poolF.filter(x=>x!==f);} } }
+  while(choix.length<cfg.choix&&poolF.length) {
+    const pick = rand(poolF); poolF=poolF.filter(x=>x!==pick); choix.push(pick);
+  }
+  choix = shuffle(choix);
+
+  const isArabicChoice = mode==='forme';
+  const cols = (mode==='pos'||choix.length<=4) ? 'cols2' : '';
+
+  let phonHint = '';
+  if(cfg.indice&&mode==='nom') { const ph=PHON[qState.lettre]||''; if(ph) phonHint=`<div class="phon">🔉 ${ph}</div>`; }
+
+  const titres = {nom:"🎯 Quiz — Nom",forme:"🔤 Quiz — Forme",pos:"📍 Quiz — Position"};
+
+  let timerHtml = '';
+  if(cfg.timer>0) {
+    timerHtml = `<div class="timer-text" id="timerTxt">⏱ ${cfg.timer}s</div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar" style="width:100%"></div></div>`;
+  }
+
+  const btnClass = isArabicChoice ? 'choice-btn arabic-choice' : 'choice-btn';
+  render(`
+    <div class="page-title">${titres[mode]||'Quiz'}</div>
+    <div class="page-sub">${question}</div>
+    ${timerHtml}
+    <div class="card" style="text-align:center">
+      <div class="${afArabic?'arabic-big':'page-title'}" style="${afArabic?'':'color:var(--cyan)'}">${affiche}</div>
+      ${phonHint}
+    </div>
+    <div class="quiz-choices ${cols}" id="choiceGrid">
+      ${choix.map(c=>`<button class="${btnClass}" onclick="verifierQuiz('${c.replace(/'/g,"\\'")}','${mode}')">${c}</button>`).join('')}
+    </div>
+    <div class="sep"></div>
+    <div style="text-align:center;color:var(--dim);font-size:0.82rem">${state.total>0?`Score : ${state.score}/${state.total} • 🔥 ${state.streak}`:''}</div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+
+  if(cfg.timer>0) startTimer(cfg.timer, mode);
+}
+
+function startTimer(total, mode) {
+  let left = total;
+  timerInterval = setInterval(()=>{
+    left--;
+    const bar = document.getElementById('timerBar');
+    const txt = document.getElementById('timerTxt');
+    if(bar) bar.style.width = (left/total*100)+'%';
+    if(txt) { txt.textContent = `⏱ ${left}s`; if(left<=3) txt.style.color='var(--red)'; }
+    if(left<=0) { stopTimer(); verifierQuiz(null, mode); }
+  }, 1000);
+}
+
+function verifierQuiz(rep, mode) {
+  stopTimer();
+  state.total++;
+  const ok = rep===qState.reponse;
+
+  if(ok) {
+    state.score++; state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    if(state.streak>=3) showStreak(state.streak);
+  } else {
+    state.streak=0;
+  }
+  updateScoreBar();
+
+  // Colorier les boutons
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===qState.reponse) b.classList.add('correct');
+    else if(b.textContent===rep&&!ok) b.classList.add('wrong');
+  });
+
+  const msg = ok ? `✅ Correct !${state.streak>=3?' 🔥 Série de '+state.streak+' !':''}` : `❌ Raté ! Réponse : ${qState.reponse}`;
+  const fb = document.createElement('div');
+  fb.className = `feedback ${ok?'ok':'ko'}`;
+  fb.textContent = msg;
+  document.querySelector('#choiceGrid').after(fb);
+
+  if(!ok) {
+    const f = LETTRES[qState.lettre];
+    if(f) {
+      const det = document.createElement('div');
+      det.className='card';
+      det.style='margin-top:10px;text-align:center';
+      det.innerHTML=`<div class="arabic-big" style="font-size:2.5rem">${f.join(' / ')}</div><div class="phon">${PHON[qState.lettre]||''}</div>`;
+      fb.after(det);
+    }
+  }
+
+  // Progression
+  if(!state.progres[qState.lettre]) state.progres[qState.lettre]={ok:0,ko:0};
+  state.progres[qState.lettre][ok?'ok':'ko']++;
+  saveState();
+
+  // Bouton suivant
+  const nav = document.createElement('div');
+  nav.className='nav-row';
+  nav.innerHTML=`<button class="btn btn-blue" onclick="quiz('${mode}')">Suivant →</button><button class="btn btn-dim" onclick="menu()">Menu</button>`;
+  document.querySelector('.page').appendChild(nav);
+}
+
+// ══════════════════════════════════════════
+// QUIZ ÉCRITURE
+// ══════════════════════════════════════════
+function quizEcriture() {
+  const noms = Object.keys(LETTRES);
+  qState.lettre = rand(noms);
+  const f = LETTRES[qState.lettre];
+  const ph = PHON[qState.lettre]||'';
+  render(`
+    <div class="page-title">✍️ Quiz — Écriture</div>
+    <div class="page-sub">Tape le nom de cette lettre</div>
+    <div class="card" style="text-align:center">
+      <div class="arabic-big">${f[0]}</div>
+      ${ph?`<div class="phon">🔉 ${ph}</div>`:''}
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+        ${f.map((form,i)=>`<span style="font-family:'Amiri',serif;font-size:1.4rem;color:var(--dim)">${['Isolée','Début','Milieu','Fin'][i]}: ${form}</span>`).join('')}
+      </div>
+    </div>
+    <div style="margin:14px 0">
+      <input type="text" id="ecritureInput" class="text-input" placeholder="ex: alif, ba, ta..." autocorrect="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <button class="btn btn-green" onclick="verifierEcriture()" style="width:100%">Vérifier ✓</button>
+    <div id="ecritureFeedback"></div>
+    <div class="sep"></div>
+    <div style="text-align:center;color:var(--dim);font-size:0.82rem">${state.total>0?`Score : ${state.score}/${state.total}`:''}</div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+  document.getElementById('ecritureInput').addEventListener('keydown', e=>{ if(e.key==='Enter') verifierEcriture(); });
+  document.getElementById('ecritureInput').focus();
+}
+
+function verifierEcriture() {
+  const rep = document.getElementById('ecritureInput').value.trim().toLowerCase();
+  state.total++;
+  const ok = rep===qState.lettre.toLowerCase();
+  if(ok){state.score++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);if(state.streak>=3)showStreak(state.streak);}
+  else state.streak=0;
+  updateScoreBar();
+
+  if(!state.progres[qState.lettre]) state.progres[qState.lettre]={ok:0,ko:0};
+  state.progres[qState.lettre][ok?'ok':'ko']++;
+  saveState();
+
+  const msg = ok ? `✅ Bravo ! C'est bien «${qState.lettre}»` : `❌ Raté ! C'était «${qState.lettre}», tu as écrit «${rep}»`;
+  document.getElementById('ecritureFeedback').innerHTML=`<div class="feedback ${ok?'ok':'ko'}">${msg}</div>
+    <div class="nav-row"><button class="btn btn-blue" onclick="quizEcriture()">Suivant →</button><button class="btn btn-dim" onclick="menu()">Menu</button></div>`;
+  document.getElementById('ecritureInput').disabled=true;
+  document.querySelector('.btn-green').disabled=true;
+}
+
+// ══════════════════════════════════════════
+// LEÇON TASHKÎL
+// ══════════════════════════════════════════
+function leconTashkil() {
+  const items = Object.entries(TASHKIL).map(([nom,info])=>`
+    <div class="lesson-item">
+      <div class="lesson-arabic">${info.sur}</div>
+      <div class="lesson-info">
+        <div class="lesson-name">${nom}</div>
+        <div class="lesson-son">Son : ${info.son}</div>
+        <div class="lesson-desc">${info.desc}</div>
+        <div class="lesson-ex">Exemple : ${info.ex}</div>
+      </div>
+    </div>`).join('');
+  render(`
+    <div class="page-title">📖 Tashkîl</div>
+    <div class="page-sub">Les voyelles courtes</div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-weight:700;margin-bottom:6px">🔑 Pourquoi le Tashkîl ?</div>
+      <div style="color:var(--dim);font-size:0.85rem;line-height:1.6">
+        En arabe, les lettres sont des consonnes. Les petits signes au-dessus ou en-dessous donnent les voyelles courtes. Sans eux, un même mot peut se lire de plusieurs façons.
+      </div>
+    </div>
+    ${items}
+    <div class="nav-row">
+      <button class="btn btn-green" onclick="quizTashkil()">🎯 Quiz Tashkîl</button>
+      <button class="btn btn-dim" onclick="menu()">← Menu</button>
+    </div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// QUIZ TASHKÎL
+// ══════════════════════════════════════════
+function quizTashkil() {
+  const noms = Object.keys(LETTRES);
+  const tNoms = Object.keys(TASHKIL);
+  qState.lettre = rand(noms);
+  qState.tash = rand(tNoms);
+  const info = TASHKIL[qState.tash];
+  const forme = LETTRES[qState.lettre][0];
+  const lettreTash = forme + info.signe;
+  const son = (PHON[qState.lettre]||qState.lettre) + info.son;
+  qState.reponse = qState.tash;
+
+  const choix = shuffle(tNoms);
+  render(`
+    <div class="page-title">🔊 Quiz Tashkîl</div>
+    <div class="page-sub">Quel signe diacritique est sur cette lettre ?</div>
+    <div class="card" style="text-align:center">
+      <div class="arabic-big">${lettreTash}</div>
+      <div class="phon">Lettre : ${qState.lettre} • Son attendu : ${son}</div>
+    </div>
+    <div class="quiz-choices" id="choiceGrid">
+      ${choix.map(c=>`<button class="choice-btn" onclick="verifierTashkil('${c}')">${c} ${TASHKIL[c].signe} (${TASHKIL[c].son})</button>`).join('')}
+    </div>
+    <div class="sep"></div>
+    <div style="text-align:center;color:var(--dim);font-size:0.82rem">${state.total>0?`Score : ${state.score}/${state.total} • 🔥 ${state.streak}`:''}</div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+function verifierTashkil(rep) {
+  state.total++;
+  const ok = rep===qState.reponse;
+  if(ok){state.score++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);if(state.streak>=3)showStreak(state.streak);}
+  else state.streak=0;
+  updateScoreBar(); saveState();
+
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled=true;
+    const t=b.textContent.split(' ')[0];
+    if(t===qState.reponse) b.classList.add('correct');
+    else if(t===rep&&!ok) b.classList.add('wrong');
+  });
+
+  const msg = ok?`✅ Correct ! C'est «${qState.reponse}»`:`❌ Raté ! C'était «${qState.reponse}» — ${TASHKIL[qState.reponse].desc}`;
+  const fb=document.createElement('div'); fb.className=`feedback ${ok?'ok':'ko'}`; fb.textContent=msg;
+  document.querySelector('#choiceGrid').after(fb);
+  const nav=document.createElement('div'); nav.className='nav-row';
+  nav.innerHTML=`<button class="btn btn-blue" onclick="quizTashkil()">Suivant →</button><button class="btn btn-dim" onclick="menu()">Menu</button>`;
+  document.querySelector('.page').appendChild(nav);
+}
+
+// ══════════════════════════════════════════
+// LEÇON VOYELLES LONGUES
+// ══════════════════════════════════════════
+function leconVoyelles() {
+  const items = Object.entries(VOYELLES_LONGUES).map(([nom,info])=>`
+    <div class="lesson-item">
+      <div class="lesson-arabic">${info.arabe}</div>
+      <div class="lesson-info">
+        <div class="lesson-name">${nom}</div>
+        <div class="lesson-son">Son : ${info.son}</div>
+        <div class="lesson-desc">${info.desc}</div>
+        <div class="lesson-ex">Exemple : ${info.ex}</div>
+      </div>
+    </div>`).join('');
+  render(`
+    <div class="page-title">📖 Voyelles Longues</div>
+    <div class="page-sub">Allonger le son d'une voyelle</div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-weight:700;margin-bottom:6px">🔑 Comment ça marche ?</div>
+      <div style="color:var(--dim);font-size:0.85rem;line-height:1.8">
+        • Fatha + Alif → â (a long)<br>
+        • Damma + Waw → û (ou long)<br>
+        • Kasra + Ya → î (i long)
+      </div>
+    </div>
+    ${items}
+    <div class="nav-row">
+      <button class="btn btn-green" onclick="quizVoyellesLongues()">🎯 Quiz</button>
+      <button class="btn btn-dim" onclick="menu()">← Menu</button>
+    </div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// QUIZ VOYELLES LONGUES
+// ══════════════════════════════════════════
+function quizVoyellesLongues() {
+  const vNoms = Object.keys(VOYELLES_LONGUES);
+  qState.voyelle = rand(vNoms);
+  const info = VOYELLES_LONGUES[qState.voyelle];
+  qState.reponse = qState.voyelle;
+  const choix = shuffle(vNoms);
+  render(`
+    <div class="page-title">📏 Quiz Voyelles Longues</div>
+    <div class="page-sub">Quel est ce son long ?</div>
+    <div class="card" style="text-align:center">
+      <div class="arabic-big">${info.ex.split('=')[0].trim()}</div>
+      <div class="phon">Son : ${info.son}</div>
+    </div>
+    <div class="quiz-choices" id="choiceGrid">
+      ${choix.map(c=>`<button class="choice-btn" onclick="verifierVoyelleLongue('${c}')">${c} — ${VOYELLES_LONGUES[c].arabe}</button>`).join('')}
+    </div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+function verifierVoyelleLongue(rep) {
+  state.total++;
+  const ok=rep===qState.reponse;
+  if(ok){state.score++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);if(state.streak>=3)showStreak(state.streak);}
+  else state.streak=0;
+  updateScoreBar(); saveState();
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.startsWith(qState.reponse)) b.classList.add('correct');
+    else if(b.textContent.startsWith(rep)&&!ok) b.classList.add('wrong');
+  });
+  const msg=ok?`✅ Correct !`:`❌ Raté ! C'était «${qState.reponse}» — ${VOYELLES_LONGUES[qState.reponse].desc}`;
+  const fb=document.createElement('div');fb.className=`feedback ${ok?'ok':'ko'}`;fb.textContent=msg;
+  document.querySelector('#choiceGrid').after(fb);
+  const nav=document.createElement('div');nav.className='nav-row';
+  nav.innerHTML=`<button class="btn btn-blue" onclick="quizVoyellesLongues()">Suivant →</button><button class="btn btn-dim" onclick="menu()">Menu</button>`;
+  document.querySelector('.page').appendChild(nav);
+}
+
+// ══════════════════════════════════════════
+// QUIZ SYLLABES
+// ══════════════════════════════════════════
+function quizSyllabes() {
+  const item = rand(SYLLABES);
+  qState.reponse = item[1];
+  const choix = shuffle([item[1], ...shuffle(SYLLABES.filter(s=>s[1]!==item[1])).slice(0,3).map(s=>s[1])]);
+  render(`
+    <div class="page-title">📗 Syllabes</div>
+    <div class="page-sub">Comment se prononce cette syllabe ?</div>
+    <div class="card" style="text-align:center">
+      <div class="arabic-big">${item[0]}</div>
+    </div>
+    <div class="quiz-choices cols2" id="choiceGrid">
+      ${choix.map(c=>`<button class="choice-btn" onclick="verifierSimple('${c}',quizSyllabes)">${c}</button>`).join('')}
+    </div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// QUIZ LECTURE MOTS
+// ══════════════════════════════════════════
+function quizLecture() {
+  const item = rand(MOTS_VOCALISES);
+  qState.reponse = item[1];
+  const choix = shuffle([item[1], ...shuffle(MOTS_VOCALISES.filter(m=>m[1]!==item[1])).slice(0,3).map(m=>m[1])]);
+  render(`
+    <div class="page-title">📘 Lecture — Mots</div>
+    <div class="page-sub">Comment se prononce ce mot ?</div>
+    <div class="card" style="text-align:center">
+      <div class="arabic-big" style="font-size:clamp(2.5rem,12vw,5rem)">${item[0]}</div>
+      <div class="translation">${item[2]}</div>
+    </div>
+    <div class="quiz-choices cols2" id="choiceGrid">
+      ${choix.map(c=>`<button class="choice-btn" style="font-size:0.85rem" onclick="verifierSimple('${c.replace(/'/g,"\\'")}',quizLecture)">${c}</button>`).join('')}
+    </div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// LECTURE PHRASES
+// ══════════════════════════════════════════
+function lecturePhrases() {
+  const ph = PHRASES[state.phraseIdx % PHRASES.length];
+  const mots = ph.mots.map(([ar,phon,fr])=>`
+    <div class="mot-row">
+      <div class="mot-ar">${ar}</div>
+      <div class="mot-phon">${phon}</div>
+      <div class="mot-fr">${fr}</div>
+    </div>`).join('');
+  render(`
+    <div class="page-title">💬 Phrases</div>
+    <div class="page-sub">${ph.phon}</div>
+    <div class="phrase-arabic">${ph.arabe}</div>
+    <div class="card" style="margin-bottom:10px">
+      <div style="color:var(--cyan);font-size:0.9rem;margin-bottom:4px">${ph.fr}</div>
+      <div style="color:var(--dim);font-size:0.82rem;line-height:1.5">${ph.explication}</div>
+    </div>
+    <div style="font-weight:700;font-size:0.85rem;color:var(--dim);margin:10px 0 6px">Mot par mot :</div>
+    ${mots}
+    <div class="nav-row">
+      <button class="btn btn-blue" onclick="state.phraseIdx++;lecturePhrases()">Suivante →</button>
+      <button class="btn btn-dim" onclick="menu()">← Menu</button>
+    </div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// QUIZ PHRASES
+// ══════════════════════════════════════════
+function quizPhrases() {
+  const ph = rand(PHRASES);
+  qState.reponse = ph.fr;
+  const choix = shuffle([ph.fr, ...shuffle(PHRASES.filter(p=>p.fr!==ph.fr)).slice(0,3).map(p=>p.fr)]);
+  render(`
+    <div class="page-title">🎯 Quiz — Phrases</div>
+    <div class="page-sub">Quelle est la traduction ?</div>
+    <div class="phrase-arabic">${ph.arabe}</div>
+    <div class="phon" style="margin-bottom:14px">${ph.phon}</div>
+    <div class="quiz-choices" id="choiceGrid">
+      ${choix.map(c=>`<button class="choice-btn" style="font-size:0.82rem;text-align:left;padding:12px 14px" onclick="verifierSimple(${JSON.stringify(c)},quizPhrases)">${c}</button>`).join('')}
+    </div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// VOCABULAIRE
+// ══════════════════════════════════════════
+function vocab() {
+  const rows = MOTS_VOCALISES.map(([ar,phon,fr])=>`
+    <div class="vocab-row">
+      <div class="vocab-ar">${ar}</div>
+      <div class="vocab-phon">${phon}</div>
+      <div class="vocab-fr">${fr}</div>
+    </div>`).join('');
+  render(`
+    <div class="page-title">📖 Vocabulaire</div>
+    <div class="page-sub">${MOTS_VOCALISES.length} mots vocalisés</div>
+    ${rows}
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// QUIZ NOMBRES
+// ══════════════════════════════════════════
+function quizNombres() {
+  const item = rand(NOMBRES);
+  qState.reponse = String(item[0]);
+  const others = shuffle(NOMBRES.filter(n=>n[0]!==item[0])).slice(0,3).map(n=>String(n[0]));
+  const choix = shuffle([qState.reponse, ...others]);
+  render(`
+    <div class="page-title">🔢 Quiz Nombres</div>
+    <div class="page-sub">Quel nombre est-ce ?</div>
+    <div class="card" style="text-align:center">
+      <div class="arabic-big">${item[1]}</div>
+      <div class="arabic-med" style="color:var(--cyan)">${item[2]}</div>
+      <div class="phon">${item[3]}</div>
+    </div>
+    <div class="quiz-choices cols2" id="choiceGrid">
+      ${choix.map(c=>`<button class="choice-btn" style="font-size:1.4rem;font-weight:700" onclick="verifierSimple('${c}',quizNombres)">${c}</button>`).join('')}
+    </div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// VÉRIFICATION GÉNÉRIQUE
+// ══════════════════════════════════════════
+function verifierSimple(rep, nextFn) {
+  state.total++;
+  const ok = rep===qState.reponse;
+  if(ok){state.score++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);if(state.streak>=3)showStreak(state.streak);}
+  else state.streak=0;
+  updateScoreBar(); saveState();
+
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent.trim()===qState.reponse) b.classList.add('correct');
+    else if(b.textContent.trim()===rep&&!ok) b.classList.add('wrong');
+  });
+  const msg=ok?`✅ Correct !${state.streak>=3?' 🔥 '+state.streak+' !':''}`:`❌ Raté ! Réponse : ${qState.reponse}`;
+  const fb=document.createElement('div');fb.className=`feedback ${ok?'ok':'ko'}`;fb.textContent=msg;
+  document.querySelector('#choiceGrid').after(fb);
+  const nav=document.createElement('div');nav.className='nav-row';
+  nav.innerHTML=`<button class="btn btn-blue" onclick="(${nextFn.toString()})()">Suivant →</button><button class="btn btn-dim" onclick="menu()">Menu</button>`;
+  document.querySelector('.page').appendChild(nav);
+}
+
+// ══════════════════════════════════════════
+// PROGRESSION
+// ══════════════════════════════════════════
+function progression() {
+  const noms = Object.keys(LETTRES);
+  const totalOk = Object.values(state.progres).reduce((s,v)=>s+v.ok,0);
+  const totalKo = Object.values(state.progres).reduce((s,v)=>s+v.ko,0);
+  const totalAll = totalOk+totalKo;
+  const pct = totalAll>0?Math.round(totalOk*100/totalAll):0;
+
+  const rows = noms.map((nom,i)=>{
+    const d = state.progres[nom]||{ok:0,ko:0};
+    const tot = d.ok+d.ko;
+    const p = tot>0?Math.round(d.ok*100/tot):0;
+    let niv, col;
+    if(tot===0){niv='—';col='var(--dim)';}
+    else if(p>=90){niv='⭐ Maîtrisé';col='var(--green)';}
+    else if(p>=70){niv='👍 Bon';col='var(--cyan)';}
+    else if(p>=50){niv='📖 En cours';col='var(--orange)';}
+    else{niv='🔄 À revoir';col='var(--red)';}
+    const bg = i%2===0?'var(--card)':'transparent';
+    return `<tr style="background:${bg}">
+      <td style="font-weight:700;font-size:0.8rem">${nom}</td>
+      <td class="td-ar">${LETTRES[nom][0]}</td>
+      <td style="color:var(--green)">${d.ok}</td>
+      <td style="color:var(--red)">${d.ko}</td>
+      <td>${tot}</td>
+      <td style="color:var(--cyan)">${tot>0?p+'%':'—'}</td>
+      <td style="color:${col};font-size:0.7rem">${niv}</td>
+    </tr>`;
+  }).join('');
+
+  render(`
+    <div class="page-title">📊 Progression</div>
+    <div class="page-sub">Tes statistiques</div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-val">${totalAll}</div><div class="stat-label">Total réponses</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--green)">${totalOk}</div><div class="stat-label">Correctes ✅</div></div>
+      <div class="stat-box"><div class="stat-val" style="color:var(--red)">${totalKo}</div><div class="stat-label">Erreurs ❌</div></div>
+      <div class="stat-box"><div class="stat-val">${pct}%</div><div class="stat-label">Réussite</div></div>
+      <div class="stat-box" style="grid-column:1/-1"><div class="stat-val" style="color:var(--orange)">${state.bestStreak} 🔥</div><div class="stat-label">Meilleure série</div></div>
+    </div>
+    <div class="prog-bar-wrap"><div class="prog-bar" style="width:${pct}%"><span>${pct}%</span></div></div>
+    <div class="sep"></div>
+    <div style="font-weight:700;font-size:0.85rem;color:var(--white);margin-bottom:10px">📋 Détail par lettre</div>
+    <div class="table-wrap">
+      <table>
+        <tr><th>Lettre</th><th>Ar.</th><th>✅</th><th>❌</th><th>Tot</th><th>%</th><th>Niveau</th></tr>
+        ${rows}
+      </table>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-red" onclick="resetProgres()">🗑 Réinitialiser</button>
+      <button class="btn btn-dim" onclick="menu()">← Menu</button>
+    </div>
+  `);
+}
+
+function resetProgres() {
+  if(!confirm('Réinitialiser toute la progression ?')) return;
+  state.progres={}; state.score=0; state.total=0; state.streak=0; state.bestStreak=0;
+  saveState(); updateScoreBar(); progression();
+}
+
+// ══════════════════════════════════════════
+// DIFFICULTÉ
+// ══════════════════════════════════════════
+function pageDiff() {
+  const opts = Object.entries(DIFF).map(([nom,cfg])=>`
+    <div class="diff-option ${nom===state.diff?'selected':''}" onclick="setDiff('${nom}')">
+      <h3>${nom===state.diff?'✅ ':''} ${nom}</h3>
+      <p>${cfg.desc}</p>
+    </div>`).join('');
+  render(`
+    <div class="page-title">⚙ Difficulté</div>
+    <div class="page-sub">Choisis ton niveau de défi</div>
+    ${opts}
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+function setDiff(d) { state.diff=d; saveState(); menu(); }
+
+// ══════════════════════════════════════════
+// PARAMÈTRES
+// ══════════════════════════════════════════
+function parametres() {
+  render(`
+    <div class="page-title">⚙️ Paramètres</div>
+    <div class="page-sub">Personnalise ton expérience</div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-weight:700;margin-bottom:10px">Difficulté actuelle : <span style="color:var(--orange)">${state.diff}</span></div>
+      <button class="btn btn-orange" onclick="pageDiff()" style="width:100%">Changer la difficulté</button>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <div style="font-weight:700;margin-bottom:6px">ℹ️ À propos</div>
+      <div style="color:var(--dim);font-size:0.85rem;line-height:1.6">
+        Arabic Learner Pro v2.0<br>
+        Alphabet • Tashkîl • Voyelles • Vocabulaire<br>
+        Progressive Web App — fonctionne hors ligne
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px">📱 Installer sur iPhone</div>
+      <div style="color:var(--dim);font-size:0.82rem;line-height:1.7">
+        1. Ouvre cette page dans <strong style="color:var(--text)">Safari</strong><br>
+        2. Appuie sur le bouton <strong style="color:var(--text)">Partager</strong> (□↑)<br>
+        3. Choisis <strong style="color:var(--text)">« Sur l'écran d'accueil »</strong><br>
+        4. L'app s'installe comme une vraie app ! 🎉
+      </div>
+    </div>
+    <div class="nav-row"><button class="btn btn-dim" onclick="menu()">← Menu</button></div>
+  `);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+updateScoreBar();
+menu();
+</script>
+</body>
+</html>
